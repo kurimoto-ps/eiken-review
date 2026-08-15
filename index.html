@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>英検2級 復習</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --good: #ecfdf5;
+      --bad: #fef2f2;
+      --accent: #111827;
+      --shadow: 0 8px 30px rgba(0,0,0,.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    }
+    h1 { font-size: 24px; margin: 4px 0 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .panel, .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .panel { padding: 16px; margin-bottom: 14px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    select, button {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--text);
+      font-size: 16px;
+    }
+    select { padding: 0 12px; }
+    button { cursor: pointer; font-weight: 700; padding: 0 14px; }
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    button.secondary { background: white; }
+    button.good { background: var(--good); }
+    button.bad { background: var(--bad); }
+    button:active { transform: translateY(1px); }
+    .quiz-card {
+      min-height: 360px;
+      padding: 18px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .topline {
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--muted); font-size: 14px;
+    }
+    .progress {
+      margin-top: 10px; height: 6px; border-radius: 999px; background: #eceff3; overflow: hidden;
+    }
+    .progress > div { height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
+    .word-wrap { text-align: center; padding: 48px 10px 30px; }
+    .word {
+      font-size: clamp(34px, 9vw, 58px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      word-break: break-word;
+    }
+    .kind { color: var(--muted); font-size: 13px; margin-top: 8px; }
+    .answer {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      margin: 8px 0 26px;
+      min-height: 42px;
+    }
+    .hidden { visibility: hidden; }
+    .judge { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .result { display: none; }
+    .score { font-size: 40px; font-weight: 800; text-align: center; margin: 12px 0 4px; }
+    .wrong-list {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+    .wrong-item {
+      display: flex; justify-content: space-between; gap: 16px;
+      padding: 10px 0; border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+    .tiny { font-size: 12px; color: var(--muted); }
+    .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .pill {
+      background: #f3f4f6; padding: 7px 10px; border-radius: 999px;
+      font-size: 13px; color: #374151;
+    }
+    .footer-note { margin-top: 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+    details.manager {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    details.manager > summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 800;
+      padding: 16px;
+    }
+    details.manager > summary::-webkit-details-marker { display:none; }
+    .manager-body { padding: 0 16px 16px; }
+    textarea.bulk {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      background: white;
+    }
+    .manager-message {
+      margin-top: 10px;
+      min-height: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 480px) {
+      .row { grid-template-columns: 1fr; }
+      .quiz-card { min-height: 410px; }
+      .word-wrap { padding-top: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>英検2級 復習</h1>
+    <div class="sub">2026年度 第1回・リーディング中心の復習用（単語50＋熟語30）</div>
+
+    <section class="panel" id="setup">
+      <div class="row">
+        <div>
+          <label for="mode">出題方向</label>
+          <select id="mode">
+            <option value="en-ja">英語 → 日本語</option>
+            <option value="ja-en">日本語 → 英語</option>
+          </select>
+        </div>
+        <div>
+          <label for="count">問題数</label>
+          <select id="count">
+            <option value="10">10問</option>
+            <option value="20" selected>20問</option>
+            <option value="all">全部</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="scope">範囲</label>
+          <select id="scope">
+            <option value="all">単語＋熟語</option>
+            <option value="word">単語50語</option>
+            <option value="phrase">熟語10個</option>
+            <option value="wrong">苦手だけ</option>
+          </select>
+        </div>
+        <div>
+          <label for="order">出題順</label>
+          <select id="order">
+            <option value="random">ランダム</option>
+            <option value="weak">苦手優先</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="timeLimit">1問の制限時間</label>
+          <select id="timeLimit">
+            <option value="0" selected>制限なし</option>
+            <option value="5">5秒</option>
+            <option value="10">10秒</option>
+            <option value="15">15秒</option>
+            <option value="20">20秒</option>
+            <option value="30">30秒</option>
+          </select>
+        </div>
+        <div>
+          <label for="voiceMode">音声</label>
+          <select id="voiceMode">
+            <option value="auto" selected>英語を自動で読む</option>
+            <option value="button">🔊 ボタンで読む</option>
+            <option value="off">音声なし</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="rate">読み上げ速度</label>
+          <select id="rate">
+            <option value="0.75">ゆっくり</option>
+            <option value="0.9" selected>ややゆっくり</option>
+            <option value="1.0">標準</option>
+          </select>
+        </div>
+        <div>
+          <label>時間切れ</label>
+          <div class="tiny" style="padding-top:12px;">×として記録し、答えを表示します</div>
+        </div>
+      </div>
+
+
+      <button class="primary" id="startBtn" style="margin-top:14px;">スタート</button>
+
+      <div class="stats" id="savedStats"></div>
+      <div class="footer-note">
+        「答えを見る」→ 頭の中で答え合わせ → ○ / × で進みます。<br>
+        成績・苦手語・自分で追加した問題はこの端末のブラウザ内に保存されます。英語音声は端末の読み上げ機能を使います。制限時間を設定した場合、時間切れは×として記録されます。
+      </div>
+    </section>
+
+    <details class="manager" id="manager">
+      <summary>＋ 問題を追加・管理</summary>
+      <div class="manager-body">
+        <div class="tiny" style="margin-bottom:8px;">
+          1行に1問。<b>英語 | 日本語 | word</b> または <b>英語 | 日本語 | phrase</b> の形式です。<br>
+          3列目を省略すると word として登録します。タブ区切りでも貼り付けできます。
+        </div>
+        <textarea class="bulk" id="bulkInput" placeholder="例:
+predict | 予測する | word
+take part in | 〜に参加する | phrase"></textarea>
+        <div class="row">
+          <button class="primary" id="addItemsBtn">入力した問題を追加</button>
+          <button class="secondary" id="exportItemsBtn">追加問題を書き出す</button>
+        </div>
+        <div class="row">
+          <button class="secondary" id="clearInputBtn">入力欄をクリア</button>
+          <button class="bad" id="deleteCustomBtn">追加問題を全削除</button>
+        </div>
+        <div class="manager-message" id="managerMessage"></div>
+      </div>
+    </details>
+
+    <section class="quiz-card" id="quiz">
+      <div>
+        <div class="topline">
+          <span id="counter">1 / 20</span>
+          <span id="timerText"></span>
+          <span id="sessionScore">○ 0　× 0</span>
+        </div>
+        <div class="progress"><div id="bar"></div></div>
+
+        <div class="word-wrap">
+          <div class="word" id="questionText"></div>
+          <div class="kind" id="kindText"></div>
+        </div>
+
+        <div class="answer hidden" id="answerText"></div>
+        <button class="secondary" id="speakBtn" style="max-width:180px;margin:0 auto 14px;display:none;">🔊 発音</button>
+      </div>
+
+      <div>
+        <button class="primary" id="showBtn">答えを見る</button>
+        <div class="judge" id="judge">
+          <button class="bad" id="badBtn">× わからなかった</button>
+          <button class="good" id="goodBtn">○ わかった</button>
+        </div>
+        <button class="primary" id="nextBtn" style="display:none;">次へ</button>
+      </div>
+    </section>
+
+    <section class="panel result" id="result">
+      <h2 style="margin-top:0;">結果</h2>
+      <div class="score" id="scoreText">0 / 0</div>
+      <div style="text-align:center;color:var(--muted);" id="scorePercent"></div>
+      <div class="wrong-list" id="wrongList"></div>
+      <div class="row">
+        <button class="secondary" id="retryWrongBtn">間違えた語だけ</button>
+        <button class="primary" id="againBtn">もう一度</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+// ============================================================
+// BUILT-IN QUESTION DATA
+// ここを直接編集して問題を増やすこともできます。
+// 形式: {q:"英語", a:"日本語", type:"word" または "phrase"}
+// 画面下部の「問題を追加・管理」から追加する方がさらに簡単です。
+// ============================================================
+const baseItems = [
+  {q:"tendency", a:"傾向", type:"word"},
+  {q:"foster", a:"育てる、促進する", type:"word"},
+  {q:"responsibility", a:"責任", type:"word"},
+  {q:"typical", a:"典型的な、普通の", type:"word"},
+  {q:"illustrate", a:"説明する、例示する", type:"word"},
+  {q:"barely", a:"かろうじて、ほとんど〜ない", type:"word"},
+  {q:"expand", a:"拡大する、広げる", type:"word"},
+  {q:"rare", a:"珍しい、まれな", type:"word"},
+  {q:"distinct", a:"異なる、はっきりした", type:"word"},
+  {q:"rural", a:"田舎の、地方の", type:"word"},
+  {q:"literacy", a:"読み書き能力", type:"word"},
+  {q:"access", a:"利用する機会、利用できること", type:"word"},
+  {q:"resource", a:"資源、資料", type:"word"},
+  {q:"solve", a:"解決する", type:"word"},
+  {q:"invent", a:"発明する、考案する", type:"word"},
+  {q:"motivate", a:"やる気にさせる", type:"word"},
+  {q:"community", a:"地域社会、共同体", type:"word"},
+  {q:"development", a:"発展、発達", type:"word"},
+  {q:"protect", a:"守る", type:"word"},
+  {q:"emotion", a:"感情", type:"word"},
+  {q:"react", a:"反応する", type:"word"},
+  {q:"response", a:"反応、応答", type:"word"},
+  {q:"survive", a:"生き残る", type:"word"},
+  {q:"predict", a:"予測する", type:"word"},
+  {q:"generate", a:"生み出す、発生させる", type:"word"},
+  {q:"alert", a:"警戒した、注意している", type:"word"},
+  {q:"fascinated", a:"魅了された、強く興味を持った", type:"word"},
+  {q:"seek", a:"求める", type:"word"},
+  {q:"intensely", a:"激しく、強く", type:"word"},
+  {q:"overwhelming", a:"圧倒されるような、手に負えないほどの", type:"word"},
+  {q:"mechanism", a:"仕組み、機構", type:"word"},
+  {q:"effective", a:"効果的な", type:"word"},
+  {q:"treatment", a:"治療、扱い", type:"word"},
+  {q:"facility", a:"施設", type:"word"},
+  {q:"recommend", a:"勧める、推薦する", type:"word"},
+  {q:"appealing", a:"魅力的な", type:"word"},
+  {q:"suitable", a:"適した、ふさわしい", type:"word"},
+  {q:"provide", a:"提供する", type:"word"},
+  {q:"adjust", a:"調整する", type:"word"},
+  {q:"ensure", a:"確実にする、確保する", type:"word"},
+  {q:"expert", a:"専門家", type:"word"},
+  {q:"various", a:"さまざまな", type:"word"},
+  {q:"proposal", a:"提案、提案書", type:"word"},
+  {q:"influence", a:"影響、影響を与える", type:"word"},
+  {q:"structure", a:"構造", type:"word"},
+  {q:"individuality", a:"個性", type:"word"},
+  {q:"perceive", a:"認識する、知覚する", type:"word"},
+  {q:"impact", a:"影響", type:"word"},
+  {q:"unfamiliar", a:"よく知らない、不慣れな", type:"word"},
+  {q:"leadership", a:"指導力、リーダーシップ", type:"word"},
+  {q:"as a general rule", a:"一般に、原則として", type:"phrase"},
+  {q:"on one's own", a:"自分一人で、自力で", type:"phrase"},
+  {q:"go along with", a:"〜に賛成する", type:"phrase"},
+  {q:"a series of", a:"一連の〜", type:"phrase"},
+  {q:"in other words", a:"言い換えれば", type:"phrase"},
+  {q:"distinct from", a:"〜とは異なる", type:"phrase"},
+  {q:"lay off", a:"〜を解雇する", type:"phrase"},
+  {q:"have access to", a:"〜を利用できる", type:"phrase"},
+  {q:"lead to", a:"〜につながる、〜を引き起こす", type:"phrase"},
+  {q:"according to", a:"〜によれば", type:"phrase"},
+  {q:"take responsibility", a:"責任を負う", type:"phrase"},
+  {q:"go out", a:"外出する、出かける", type:"phrase"},
+  {q:"bring ... to life", a:"〜を生き生きと表現する、現実味を与える", type:"phrase"},
+  {q:"protect A from B", a:"AをBから守る", type:"phrase"},
+  {q:"face danger", a:"危険に直面する", type:"phrase"},
+  {q:"seek excitement", a:"刺激を求める", type:"phrase"},
+  {q:"suffer from", a:"〜に苦しむ", type:"phrase"},
+  {q:"take place", a:"行われる、起こる", type:"phrase"},
+  {q:"make sure", a:"確実に〜する、確認する", type:"phrase"},
+  {q:"at least", a:"少なくとも", type:"phrase"},
+  {q:"pass away", a:"亡くなる", type:"phrase"},
+  {q:"take charge of", a:"〜を担当する、〜を引き受ける", type:"phrase"},
+  {q:"come true", a:"実現する", type:"phrase"},
+  {q:"on the other hand", a:"一方で", type:"phrase"},
+  {q:"be known for", a:"〜で知られている", type:"phrase"},
+  {q:"grow up", a:"成長する、大人になる", type:"phrase"},
+  {q:"be interested in", a:"〜に興味がある", type:"phrase"},
+  {q:"make friends", a:"友達を作る", type:"phrase"},
+  {q:"ask for directions", a:"道を尋ねる", type:"phrase"},
+  {q:"have a negative effect on", a:"〜に悪影響を与える", type:"phrase"}
+];
+
+const CUSTOM_KEY = "eiken2_custom_items_v1";
+
+function loadCustomItems(){
+  try {
+    const v = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch(e) {
+    return [];
+  }
+}
+
+let customItems = loadCustomItems();
+let items = [...baseItems, ...customItems];
+
+function refreshItems(){
+  customItems = loadCustomItems();
+  const map = new Map();
+  [...baseItems, ...customItems].forEach(x => {
+    const key = `${x.type}::${x.q.toLowerCase()}`;
+    map.set(key, x);
+  });
+  items = [...map.values()];
+}
+
+const KEY = "eiken2_review_v1";
+let stats = JSON.parse(localStorage.getItem(KEY) || "{}");
+let queue = [];
+let idx = 0;
+let ok = 0;
+let ng = 0;
+let sessionWrong = [];
+let timerId = null;
+let timeLeft = 0;
+let timedOut = false;
+
+const $ = id => document.getElementById(id);
+
+
+let englishVoice = null;
+
+function loadVoices(){
+  if (!("speechSynthesis" in window)) return;
+  const voices = speechSynthesis.getVoices();
+  englishVoice =
+    voices.find(v => /^en-US/i.test(v.lang) && /Samantha|Google|Microsoft|English/i.test(v.name)) ||
+    voices.find(v => /^en-US/i.test(v.lang)) ||
+    voices.find(v => /^en-/i.test(v.lang)) ||
+    null;
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speakEnglish(text){
+  if ($("voiceMode").value === "off") return;
+  if (!("speechSynthesis" in window)) {
+    alert("このブラウザは音声読み上げに対応していません。");
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = parseFloat($("rate").value || "0.9");
+  u.pitch = 1.0;
+  if (englishVoice) u.voice = englishVoice;
+  speechSynthesis.speak(u);
+}
+
+function currentEnglishText(){
+  const item = queue[idx];
+  if (!item) return "";
+  return item.q;
+}
+
+function saveStats(){
+  localStorage.setItem(KEY, JSON.stringify(stats));
+  renderSavedStats();
+}
+function getStat(word){
+  return stats[word] || {seen:0, good:0, bad:0};
+}
+function weakness(item){
+  const s = getStat(item.q);
+  if (!s.seen) return 10;
+  return (s.bad * 3 + 1) / (s.seen + 1);
+}
+function shuffle(arr){
+  const a = [...arr];
+  for (let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function parseBulkItems(text){
+  const result = [];
+  const errors = [];
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) return;
+
+    let parts;
+    if (line.includes("\t")) parts = line.split("\t");
+    else parts = line.split("|");
+
+    parts = parts.map(x => x.trim());
+    if (parts.length < 2 || !parts[0] || !parts[1]) {
+      errors.push(i + 1);
+      return;
+    }
+
+    let type = (parts[2] || "word").toLowerCase();
+    if (["熟語","phrase","phrases","idiom"].includes(type)) type = "phrase";
+    else type = "word";
+
+    result.push({q: parts[0], a: parts[1], type});
+  });
+  return {result, errors};
+}
+
+function setManagerMessage(text){
+  $("managerMessage").textContent = text;
+}
+
+function addCustomItems(){
+  const parsed = parseBulkItems($("bulkInput").value);
+  if (!parsed.result.length) {
+    setManagerMessage(parsed.errors.length ? `追加できませんでした。形式を確認してください（${parsed.errors.join(", ")}行目）。` : "追加する問題を入力してください。");
+    return;
+  }
+
+  const existing = new Map(customItems.map(x => [`${x.type}::${x.q.toLowerCase()}`, x]));
+  let added = 0;
+  parsed.result.forEach(x => {
+    const key = `${x.type}::${x.q.toLowerCase()}`;
+    if (!existing.has(key)) added += 1;
+    existing.set(key, x); // same question = update the answer
+  });
+
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify([...existing.values()]));
+  refreshItems();
+  renderSavedStats();
+  $("bulkInput").value = "";
+  const err = parsed.errors.length ? ` / 読み飛ばし: ${parsed.errors.join(", ")}行目` : "";
+  setManagerMessage(`${parsed.result.length}件を登録しました（新規 ${added}件）${err}`);
+}
+
+function exportCustomItems(){
+  refreshItems();
+  if (!customItems.length) {
+    setManagerMessage("追加問題はまだありません。");
+    return;
+  }
+  const text = customItems.map(x => `${x.q} | ${x.a} | ${x.type}`).join("\n");
+  $("bulkInput").value = text;
+  $("bulkInput").focus();
+  $("bulkInput").select();
+  setManagerMessage("追加問題を入力欄に書き出しました。コピーしてバックアップできます。");
+}
+
+function deleteCustomItems(){
+  if (!customItems.length) {
+    setManagerMessage("削除する追加問題はありません。");
+    return;
+  }
+  if (!confirm(`追加した ${customItems.length} 問をすべて削除しますか？`)) return;
+  localStorage.removeItem(CUSTOM_KEY);
+  refreshItems();
+  renderSavedStats();
+  setManagerMessage("追加問題をすべて削除しました。内蔵問題は残ります。");
+}
+
+function renderSavedStats(){
+  let seen=0, good=0, bad=0;
+  Object.values(stats).forEach(s => {seen+=s.seen||0; good+=s.good||0; bad+=s.bad||0;});
+  const weakCount = items.filter(x => (getStat(x.q).bad||0) > 0).length;
+  $("savedStats").innerHTML = `
+    <span class="pill">収録 ${items.length}問</span>
+    <span class="pill">単語 ${items.filter(x=>x.type==="word").length}</span>
+    <span class="pill">熟語 ${items.filter(x=>x.type==="phrase").length}</span>
+    <span class="pill">追加 ${customItems.length}</span>
+    <span class="pill">累計 ${seen}問</span>
+    <span class="pill">○ ${good}</span>
+    <span class="pill">× ${bad}</span>
+    <span class="pill">苦手 ${weakCount}語</span>`;
+}
+function buildQueue(forceWrong=false){
+  refreshItems();
+  const scope = forceWrong ? "wrong" : $("scope").value;
+  let pool = items.filter(item => {
+    if (scope === "word") return item.type === "word";
+    if (scope === "phrase") return item.type === "phrase";
+    if (scope === "wrong") return (getStat(item.q).bad || 0) > 0;
+    return true;
+  });
+
+  if (pool.length === 0) {
+    alert("苦手として記録された単語がまだありません。");
+    return false;
+  }
+
+  if ($("order").value === "weak" || scope === "wrong") {
+    pool = [...pool].sort((a,b) => weakness(b)-weakness(a));
+    // 同程度の語が固定順になりすぎないよう少し揺らす
+    pool = pool.map(x => ({x, r:Math.random()}))
+               .sort((a,b) => (weakness(b.x)-weakness(a.x)) || (a.r-b.r))
+               .map(o => o.x);
+  } else {
+    pool = shuffle(pool);
+  }
+
+  const c = $("count").value;
+  const n = c === "all" ? pool.length : Math.min(parseInt(c), pool.length);
+  queue = pool.slice(0,n);
+  return true;
+}
+
+function clearQuestionTimer(){
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+function updateTimerText(){
+  const limit = parseInt($("timeLimit").value || "0");
+  if (!limit) {
+    $("timerText").textContent = "";
+    return;
+  }
+  $("timerText").textContent = `残り ${timeLeft}秒`;
+}
+
+function startQuestionTimer(){
+  clearQuestionTimer();
+  timedOut = false;
+  const limit = parseInt($("timeLimit").value || "0");
+  if (!limit) {
+    $("timerText").textContent = "";
+    return;
+  }
+  timeLeft = limit;
+  updateTimerText();
+  timerId = setInterval(() => {
+    timeLeft -= 1;
+    updateTimerText();
+    if (timeLeft <= 0) {
+      clearQuestionTimer();
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function handleTimeout(){
+  if (timedOut) return;
+  timedOut = true;
+
+  const item = queue[idx];
+  const s = getStat(item.q);
+  s.seen += 1;
+  s.bad += 1;
+  stats[item.q] = s;
+  ng += 1;
+  sessionWrong.push(item);
+  saveStats();
+
+  $("timerText").textContent = "時間切れ";
+  $("answerText").classList.remove("hidden");
+  $("showBtn").style.display = "none";
+  $("judge").style.display = "none";
+  $("nextBtn").style.display = "block";
+  if ($("voiceMode").value !== "off") {
+    $("speakBtn").style.display = "block";
+  }
+  if ($("voiceMode").value === "auto" && $("mode").value === "ja-en") {
+    setTimeout(() => speakEnglish(currentEnglishText()), 120);
+  }
+}
+
+function advanceAfterTimeout(){
+  if (!timedOut) return;
+  idx += 1;
+  if (idx >= queue.length) finish();
+  else showQuestion();
+}
+
+function startQuiz(forceWrong=false){
+  if (!buildQueue(forceWrong)) return;
+  idx=0; ok=0; ng=0; sessionWrong=[];
+  $("setup").style.display="none";
+  $("result").style.display="none";
+  $("quiz").style.display="flex";
+  showQuestion();
+}
+function showQuestion(){
+  const item = queue[idx];
+  const mode = $("mode").value;
+  $("questionText").textContent = mode === "en-ja" ? item.q : item.a;
+  $("answerText").textContent = mode === "en-ja" ? item.a : item.q;
+  $("kindText").textContent = item.type === "phrase" ? "熟語" : "単語";
+  clearQuestionTimer();
+  timedOut = false;
+  $("answerText").classList.add("hidden");
+  $("showBtn").style.display="block";
+  $("judge").style.display="none";
+  $("nextBtn").style.display="none";
+
+  const audioOn = $("voiceMode").value !== "off";
+  $("speakBtn").style.display = audioOn && mode === "en-ja" ? "block" : "none";
+
+  $("counter").textContent = `${idx+1} / ${queue.length}`;
+  $("sessionScore").textContent = `○ ${ok}　× ${ng}`;
+  $("bar").style.width = `${(idx/queue.length)*100}%`;
+
+  if ($("voiceMode").value === "auto" && mode === "en-ja") {
+    setTimeout(() => speakEnglish(item.q), 120);
+  }
+  startQuestionTimer();
+}
+function reveal(){
+  clearQuestionTimer();
+  $("timerText").textContent = "";
+  $("answerText").classList.remove("hidden");
+  $("showBtn").style.display="none";
+  $("judge").style.display="grid";
+
+  const mode = $("mode").value;
+  if ($("voiceMode").value !== "off") {
+    $("speakBtn").style.display = "block";
+  }
+  if ($("voiceMode").value === "auto" && mode === "ja-en") {
+    setTimeout(() => speakEnglish(currentEnglishText()), 120);
+  }
+}
+function answer(good){
+  if (timedOut) return;
+  clearQuestionTimer();
+  const item = queue[idx];
+  const s = getStat(item.q);
+  s.seen += 1;
+  if (good) { s.good += 1; ok += 1; }
+  else { s.bad += 1; ng += 1; sessionWrong.push(item); }
+  stats[item.q] = s;
+  saveStats();
+  idx += 1;
+  if (idx >= queue.length) finish();
+  else showQuestion();
+}
+function finish(){
+  clearQuestionTimer();
+  $("timerText").textContent = "";
+  $("quiz").style.display="none";
+  $("result").style.display="block";
+  $("bar").style.width = "100%";
+  $("scoreText").textContent = `${ok} / ${queue.length}`;
+  const pct = Math.round(ok/queue.length*100);
+  $("scorePercent").textContent = `${pct}%`;
+  const uniqueWrong = [...new Map(sessionWrong.map(x => [x.q,x])).values()];
+  if (uniqueWrong.length){
+    $("wrongList").innerHTML = `<strong>今回の間違い</strong>` +
+      uniqueWrong.map(x => `<div class="wrong-item"><span>${x.q}</span><span>${x.a}</span></div>`).join("");
+    $("retryWrongBtn").disabled = false;
+  } else {
+    $("wrongList").innerHTML = `<div style="text-align:center;color:var(--muted);padding:14px 0;">全問正解です。</div>`;
+    $("retryWrongBtn").disabled = true;
+  }
+}
+$("addItemsBtn").addEventListener("click", addCustomItems);
+$("exportItemsBtn").addEventListener("click", exportCustomItems);
+$("clearInputBtn").addEventListener("click", ()=>{$("bulkInput").value=""; setManagerMessage("");});
+$("deleteCustomBtn").addEventListener("click", deleteCustomItems);
+$("startBtn").addEventListener("click", ()=>startQuiz(false));
+$("showBtn").addEventListener("click", reveal);
+$("speakBtn").addEventListener("click", ()=>speakEnglish(currentEnglishText()));
+$("goodBtn").addEventListener("click", ()=>answer(true));
+$("badBtn").addEventListener("click", ()=>answer(false));
+$("nextBtn").addEventListener("click", advanceAfterTimeout);
+$("againBtn").addEventListener("click", ()=>{
+  $("result").style.display="none";
+  $("setup").style.display="block";
+});
+$("retryWrongBtn").addEventListener("click", ()=>{
+  if (!sessionWrong.length) return;
+  queue = shuffle([...new Map(sessionWrong.map(x => [x.q,x])).values()]);
+  idx=0; ok=0; ng=0; sessionWrong=[];
+  $("result").style.display="none";
+  $("quiz").style.display="flex";
+  showQuestion();
+});
+document.addEventListener("keydown", e=>{
+  if ($("quiz").style.display !== "flex") return;
+  if (timedOut && e.code === "Space") {
+    e.preventDefault(); advanceAfterTimeout();
+  } else if (e.code === "Space" && $("showBtn").style.display !== "none") {
+    e.preventDefault(); reveal();
+  } else if ($("judge").style.display === "grid") {
+    if (e.key === "ArrowRight" || e.key.toLowerCase() === "o") answer(true);
+    if (e.key === "ArrowLeft" || e.key.toLowerCase() === "x") answer(false);
+  }
+});
+renderSavedStats();
+</script>
+</body>
+</html>
