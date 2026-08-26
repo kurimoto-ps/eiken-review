@@ -157,7 +157,7 @@
 <body>
   <main class="app">
     <h1>英検2級 復習</h1>
-    <div class="sub">2026年度 第1回・リーディング中心の復習用（単語50＋熟語30）</div>
+    <div class="sub">2026年度 第1回・2025年度 第3回の重要語句（中3レベル以上）</div>
 
     <section class="panel" id="setup">
       <div class="row">
@@ -172,8 +172,8 @@
           <label for="count">問題数</label>
           <select id="count">
             <option value="10">10問</option>
-            <option value="20" selected>20問</option>
-            <option value="all">全部</option>
+            <option value="20">20問</option>
+            <option value="all" selected>全部</option>
           </select>
         </div>
       </div>
@@ -183,8 +183,8 @@
           <label for="scope">範囲</label>
           <select id="scope">
             <option value="all">単語＋熟語</option>
-            <option value="word">単語50語</option>
-            <option value="phrase">熟語10個</option>
+            <option value="word">単語100語</option>
+            <option value="phrase">熟語50個</option>
             <option value="wrong">苦手だけ</option>
           </select>
         </div>
@@ -212,9 +212,9 @@
         <div>
           <label for="voiceMode">音声</label>
           <select id="voiceMode">
-            <option value="auto" selected>英語を自動で読む</option>
+            <option value="auto">英語を自動で読む</option>
             <option value="button">🔊 ボタンで読む</option>
-            <option value="off">音声なし</option>
+            <option value="off" selected>音声なし</option>
           </select>
         </div>
       </div>
@@ -393,7 +393,77 @@ const baseItems = [
   {q:"be interested in", a:"〜に興味がある", type:"phrase"},
   {q:"make friends", a:"友達を作る", type:"phrase"},
   {q:"ask for directions", a:"道を尋ねる", type:"phrase"},
-  {q:"have a negative effect on", a:"〜に悪影響を与える", type:"phrase"}
+  {q:"have a negative effect on", a:"〜に悪影響を与える", type:"phrase"},
+  {q:"accomplish", a:"成し遂げる", type:"word"},
+  {q:"accurate", a:"正確な", type:"word"},
+  {q:"adapt", a:"適応する、合わせる", type:"word"},
+  {q:"alternative", a:"代わりのもの、代替の", type:"word"},
+  {q:"ancient", a:"古代の", type:"word"},
+  {q:"approach", a:"取り組み方、近づく", type:"word"},
+  {q:"appropriate", a:"適切な", type:"word"},
+  {q:"available", a:"利用できる、入手できる", type:"word"},
+  {q:"benefit", a:"利益、利益をもたらす", type:"word"},
+  {q:"circumstance", a:"状況、事情", type:"word"},
+  {q:"consume", a:"消費する", type:"word"},
+  {q:"contribute", a:"貢献する", type:"word"},
+  {q:"convince", a:"納得させる", type:"word"},
+  {q:"decline", a:"減少する、断る", type:"word"},
+  {q:"demonstrate", a:"実証する、実演する", type:"word"},
+  {q:"determine", a:"決定する、明らかにする", type:"word"},
+  {q:"efficient", a:"効率のよい", type:"word"},
+  {q:"encounter", a:"遭遇する、出会う", type:"word"},
+  {q:"environment", a:"環境", type:"word"},
+  {q:"establish", a:"設立する、確立する", type:"word"},
+  {q:"evidence", a:"証拠", type:"word"},
+  {q:"examine", a:"調べる、診察する", type:"word"},
+  {q:"feature", a:"特徴、特徴として持つ", type:"word"},
+  {q:"frequent", a:"頻繁な", type:"word"},
+  {q:"gradually", a:"徐々に", type:"word"},
+  {q:"identify", a:"特定する、識別する", type:"word"},
+  {q:"improve", a:"改善する", type:"word"},
+  {q:"involve", a:"含む、関わらせる", type:"word"},
+  {q:"maintain", a:"維持する", type:"word"},
+  {q:"obtain", a:"得る、入手する", type:"word"},
+  {q:"occur", a:"起こる、生じる", type:"word"},
+  {q:"participate", a:"参加する", type:"word"},
+  {q:"particular", a:"特定の、特にこだわる", type:"word"},
+  {q:"preserve", a:"保存する、保護する", type:"word"},
+  {q:"prevent", a:"防ぐ", type:"word"},
+  {q:"purchase", a:"購入する、購入", type:"word"},
+  {q:"reduce", a:"減らす", type:"word"},
+  {q:"require", a:"必要とする", type:"word"},
+  {q:"significant", a:"重要な、かなりの", type:"word"},
+  {q:"specific", a:"特定の、具体的な", type:"word"},
+  {q:"temporary", a:"一時的な", type:"word"},
+  {q:"transform", a:"変化させる", type:"word"},
+  {q:"valuable", a:"価値のある", type:"word"},
+  {q:"vary", a:"異なる、変化する", type:"word"},
+  {q:"widespread", a:"広範囲にわたる", type:"word"},
+  {q:"awareness", a:"意識、認識", type:"word"},
+  {q:"consequence", a:"結果、影響", type:"word"},
+  {q:"essential", a:"不可欠な", type:"word"},
+  {q:"potential", a:"可能性、潜在的な", type:"word"},
+  {q:"reliable", a:"信頼できる", type:"word"},
+  {q:"as a result", a:"結果として", type:"phrase"},
+  {q:"be likely to", a:"〜しそうである", type:"phrase"},
+  {q:"be responsible for", a:"〜に責任がある、〜の原因である", type:"phrase"},
+  {q:"carry out", a:"実行する", type:"phrase"},
+  {q:"come up with", a:"思いつく", type:"phrase"},
+  {q:"deal with", a:"〜を扱う、対処する", type:"phrase"},
+  {q:"due to", a:"〜が原因で", type:"phrase"},
+  {q:"for instance", a:"例えば", type:"phrase"},
+  {q:"in addition to", a:"〜に加えて", type:"phrase"},
+  {q:"in order to", a:"〜するために", type:"phrase"},
+  {q:"in terms of", a:"〜の観点から", type:"phrase"},
+  {q:"instead of", a:"〜の代わりに", type:"phrase"},
+  {q:"make a difference", a:"変化をもたらす、重要である", type:"phrase"},
+  {q:"play a role in", a:"〜で役割を果たす", type:"phrase"},
+  {q:"prevent A from doing", a:"Aが〜するのを防ぐ", type:"phrase"},
+  {q:"result in", a:"〜という結果になる", type:"phrase"},
+  {q:"take advantage of", a:"〜を利用する", type:"phrase"},
+  {q:"take into account", a:"〜を考慮に入れる", type:"phrase"},
+  {q:"the number of", a:"〜の数", type:"phrase"},
+  {q:"with the help of", a:"〜の助けを借りて", type:"phrase"}
 ];
 
 const CUSTOM_KEY = "eiken2_custom_items_v1";
