@@ -72,6 +72,8 @@
       display: flex; justify-content: space-between; align-items: center;
       color: var(--muted); font-size: 14px;
     }
+    .quiz-status { display: flex; align-items: center; gap: 10px; }
+    .pause-button { width: auto; min-height: 36px; padding: 0 12px; font-size: 14px; }
     .progress {
       margin-top: 10px; height: 6px; border-radius: 999px; background: #eceff3; overflow: hidden;
     }
@@ -91,6 +93,17 @@
       margin: 8px 0 26px;
       min-height: 42px;
     }
+    .paused-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+    }
+    .paused-view strong { font-size: 28px; }
+    .paused-view button { max-width: 220px; }
     .hidden { visibility: hidden; }
     .judge { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
     .result { display: none; }
@@ -267,11 +280,14 @@ take part in | 〜に参加する | phrase"></textarea>
     </details>
 
     <section class="quiz-card" id="quiz">
-      <div>
+      <div id="quizContent">
         <div class="topline">
           <span id="counter">1 / 20</span>
           <span id="timerText"></span>
-          <span id="sessionScore">○ 0　× 0</span>
+          <div class="quiz-status">
+            <span id="sessionScore">○ 0　× 0</span>
+            <button class="secondary pause-button" id="pauseBtn" type="button">一時停止</button>
+          </div>
         </div>
         <div class="progress"><div id="bar"></div></div>
 
@@ -284,13 +300,19 @@ take part in | 〜に参加する | phrase"></textarea>
         <button class="secondary" id="speakBtn" style="max-width:180px;margin:0 auto 14px;display:none;">🔊 発音</button>
       </div>
 
-      <div>
+      <div id="quizActions">
         <button class="primary" id="showBtn">答えを見る</button>
         <div class="judge" id="judge">
           <button class="bad" id="badBtn">× わからなかった</button>
           <button class="good" id="goodBtn">○ わかった</button>
         </div>
         <button class="primary" id="nextBtn" style="display:none;">次へ</button>
+      </div>
+
+      <div class="paused-view" id="pausedView">
+        <strong>一時停止中</strong>
+        <span class="tiny">問題と制限時間を停止しています</span>
+        <button class="primary" id="resumeBtn" type="button">再開する</button>
       </div>
     </section>
 
@@ -500,6 +522,8 @@ let sessionWrong = [];
 let timerId = null;
 let timeLeft = 0;
 let timedOut = false;
+let paused = false;
+let resumeTimerAfterPause = false;
 
 const $ = id => document.getElementById(id);
 
@@ -721,6 +745,39 @@ function startQuestionTimer(){
   }, 1000);
 }
 
+function continueQuestionTimer(){
+  clearQuestionTimer();
+  if (timeLeft <= 0) return;
+  timerId = setInterval(() => {
+    timeLeft -= 1;
+    updateTimerText();
+    if (timeLeft <= 0) {
+      clearQuestionTimer();
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function pauseQuiz(){
+  if (paused || timedOut) return;
+  paused = true;
+  resumeTimerAfterPause = timerId !== null;
+  clearQuestionTimer();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("quizContent").style.display = "none";
+  $("quizActions").style.display = "none";
+  $("pausedView").style.display = "flex";
+}
+
+function resumeQuiz(){
+  if (!paused) return;
+  paused = false;
+  $("pausedView").style.display = "none";
+  $("quizContent").style.display = "block";
+  $("quizActions").style.display = "block";
+  if (resumeTimerAfterPause) continueQuestionTimer();
+}
+
 function handleTimeout(){
   if (timedOut) return;
   timedOut = true;
@@ -756,7 +813,7 @@ function advanceAfterTimeout(){
 
 function startQuiz(forceWrong=false){
   if (!buildQueue(forceWrong)) return;
-  idx=0; ok=0; ng=0; sessionWrong=[];
+  idx=0; ok=0; ng=0; sessionWrong=[]; paused=false;
   $("setup").style.display="none";
   $("result").style.display="none";
   $("quiz").style.display="flex";
@@ -818,6 +875,7 @@ function answer(good){
 }
 function finish(){
   clearQuestionTimer();
+  paused = false;
   $("timerText").textContent = "";
   $("quiz").style.display="none";
   $("result").style.display="block";
@@ -845,6 +903,8 @@ $("speakBtn").addEventListener("click", ()=>speakEnglish(currentEnglishText()));
 $("goodBtn").addEventListener("click", ()=>answer(true));
 $("badBtn").addEventListener("click", ()=>answer(false));
 $("nextBtn").addEventListener("click", advanceAfterTimeout);
+$("pauseBtn").addEventListener("click", pauseQuiz);
+$("resumeBtn").addEventListener("click", resumeQuiz);
 $("againBtn").addEventListener("click", ()=>{
   $("result").style.display="none";
   $("setup").style.display="block";
@@ -859,6 +919,13 @@ $("retryWrongBtn").addEventListener("click", ()=>{
 });
 document.addEventListener("keydown", e=>{
   if ($("quiz").style.display !== "flex") return;
+  if (paused) {
+    if (e.code === "Space" || e.key === "Escape") {
+      e.preventDefault();
+      resumeQuiz();
+    }
+    return;
+  }
   if (timedOut && e.code === "Space") {
     e.preventDefault(); advanceAfterTimeout();
   } else if (e.code === "Space" && $("showBtn").style.display !== "none") {
